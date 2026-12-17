@@ -4,6 +4,18 @@ This package creates a lossless PNG by moving a base image toward a guide
 image while enforcing a per-channel L-infinity limit. The output is an
 experimental candidate, not a guaranteed adversarial attack.
 
+## What can be verified from the archive?
+
+Two questions are easy to conflate. How much did the saved pixels change? Did a particular classifier change its answer? The first can be checked from the files alone. The second depends on the model and the evaluation protocol.
+
+The [cat and dog example](examples/generated/cat-to-dog/README.md) includes both inputs, four outputs and the original measurements. In an environment with Pillow and pytest, run the archive check from the repository root.
+
+```sh
+python -m pytest -q tests/test_archived_pixels.py
+```
+
+The [four cases](tests/test_archived_pixels.py) reopen the stored PNGs, compare image dimensions and check the reported maximum absolute change over all RGB channels. They require no model, credentials, inference service or network connection. A passing comparison does not establish that a human observer would miss a change.
+
 ## Quick start
 
 ```bash
@@ -22,18 +34,18 @@ not change the perturbation. Existing files are preserved unless you pass
 
 ## Local UI and OpenAI evaluation
 
-The optional UI requires Python 3.10 or later.
+The optional UI requires Python 3.10 or later. Configure `OPENAI_API_KEY` privately in your environment only if you intend to run external evaluation.
 
 ```bash
 python -m pip install -e '.[ui]'
-export OPENAI_API_KEY="your_api_key_here"
 advmerge-ui
 ```
 
 Open [http://127.0.0.1:7860](http://127.0.0.1:7860), upload a base and guide
 image, and generate a candidate. Candidate generation stays local. Model
 evaluation sends the base and candidate to OpenAI in two independent requests
-using [`gpt-5.6-sol`](https://developers.openai.com/api/docs/models/gpt-5.6-sol).
+using the model configured in [vision.py](src/adversarial_image_attacks/vision.py).
+Confirm the selected model is available to your account before evaluation.
 
 For a targeted test, choose the target label before evaluation. A success
 signal requires the base not to match the target and the candidate to match it.
